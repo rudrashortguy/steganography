@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Steganography</title>
+<style>body{font-family:system-ui;max-width:600px;margin:2rem auto;padding:0 1rem}textarea,input,button{width:100%;padding:.5rem;margin:.5rem 0}img{max-width:100%}.tab{display:inline-block;padding:.5rem 1rem;cursor:pointer;background:#eee}.tab.active{background:#4caf50;color:#fff}</style></head>
+<body><h1>Steganography</h1>
+<div><span class="tab active" onclick="showTab('embed')">Embed</span><span class="tab" onclick="showTab('extract')">Extract</span></div>
+<div id="embed">
+  <input type="file" id="img-in" accept="image/png">
+  <textarea id="msg" placeholder="Hidden message"></textarea>
+  <label><input type="checkbox" id="xor-embed"> XOR encrypt</label>
+  <button onclick="embed()">Embed Message</button>
+  <div id="embed-out"></div>
+</div>
+<div id="extract" style="display:none">
+  <input type="file" id="img-extract" accept="image/png">
+  <label><input type="checkbox" id="xor-extract"> XOR decrypt</label>
+  <button onclick="extract()">Extract Message</button>
+  <div id="extract-out"></div>
+</div>
+<script>
+function showTab(t){document.getElementById('embed').style.display=t==='embed'?'':'none';document.getElementById('extract').style.display=t==='extract'?'':'none';document.querySelectorAll('.tab').forEach(e=>e.className='tab');event.target.className='tab active'}
+async function embed(){
+  const fd=new FormData();fd.append('file',document.getElementById('img-in').files[0]);fd.append('message',document.getElementById('msg').value);fd.append('xor',document.getElementById('xor-embed').checked);
+  const r=await fetch('/api/embed',{method:'POST',body:fd});const d=await r.json();
+  document.getElementById('embed-out').innerHTML=`<h3>Download</h3><a href="${d.image}" download="encoded.png">encoded.png</a><br><img src="${d.image}">`;
+}
+async function extract(){
+  const fd=new FormData();fd.append('file',document.getElementById('img-extract').files[0]);fd.append('xor',document.getElementById('xor-extract').checked);
+  const r=await fetch('/api/extract',{method:'POST',body:fd});const d=await r.json();
+  document.getElementById('extract-out').innerHTML=`<h3>Message</h3><pre>${d.message}</pre>`;
+}
+</script></body></html>

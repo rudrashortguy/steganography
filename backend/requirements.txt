@@ -1,0 +1,6 @@
+fastapi
+uvicorn
+pillow
+pydantic
+python-multipart
+pytest httpx asyncio
